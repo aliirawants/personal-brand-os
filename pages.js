@@ -1,11 +1,11 @@
 'use strict';
 /* Personal Brand OS · halaman */
-const NAV = [['beranda', 'Beranda'], ['ide', 'Ide'], ['studio', 'Studio'], ['log', 'Log'], ['review', 'Review'], ['networking', 'Networking']];
+const NAV = [['beranda', 'Beranda'], ['studio', 'Studio'], ['review', 'Review'], ['networking', 'Networking']];
 
 function header() {
   const d = new Date();
   return '<header class="top"><div class="pill brand"><i></i>Personal Brand OS</div>' +
-    '<nav class="pill nav" aria-label="Menu utama">' + NAV.map((n) => '<a href="#' + n[0] + '" class="' + (S.page === n[0] ? 'on' : '') + '">' + n[1] + '</a>').join('') + '</nav>' +
+    '<nav class="pill nav" aria-label="Menu utama">' + NAV.map((n) => '<a href="#' + n[0] + '" class="' + ((S.page === n[0] || (S.page === 'ide' && n[0] === 'studio') || (S.page === 'log' && n[0] === 'review')) ? 'on' : '') + '">' + n[1] + '</a>').join('') + '</nav>' +
     '<div class="tr">' + (S.demo ? '<span class="pill demo">Mode contoh</span>' : '') +
     '<span class="pill">' + HARI[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + '</span>' +
     '<button class="iconbtn" data-act="settings" aria-label="Pengaturan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>';
@@ -74,7 +74,6 @@ function pBeranda() {
     '<div class="days">' + days + '</div></section>';
 }
 
-/* ================= IDE ================= */
 function nextSlot() {
   const taken = S.db.Ide.filter((i) => i.status !== 'Mentah').map((i) => i.tanggal);
   for (let k = 1; k < 28; k++) { const d = addDays(new Date(), k); if ((d.getDay() === 2 || d.getDay() === 5) && taken.indexOf(iso(d)) < 0) return iso(d); }
@@ -87,47 +86,6 @@ function promptRekom() {
     '\n\nTUGAS: Rekomendasikan 4 ide post untuk 2 minggu ke depan mulai ' + today() + '. Slot utama Selasa dan Jumat. Prioritaskan pola yang terbukti perform di data, isi pilar/tujuan yang masih kosong atau kurang, dan jaga porsi Selling maksimal 10%. Setiap ide harus spesifik dan bisa diceritakan dari pengalaman nyata penulis. Sampel data kecil, jadi alasanmu jangan berlebihan.' +
     '\n\nBalas HANYA dengan satu code block berlabel pbos-ide:\n' + FENCE + 'pbos-ide\n[{"judul":"...","pilar":"salah satu: ' + PILAR.join(' / ') + '","tujuan":"salah satu: ' + TUJUAN.map((t) => t.n).join(' / ') + '","format":"salah satu: ' + FORMAT.map((f) => f.n).join(' / ') + '","tanggal":"YYYY-MM-DD","alasan":"1 kalimat berbasis data"}]\n' + FENCE;
 }
-function pIde() {
-  const ms = lastMonths(6); const mx = Math.max(1, ...ms.map((x) => x.avg));
-  const k = S.cal || mkey(new Date());
-  const y = +k.slice(0, 4), mo = +k.slice(5, 7) - 1;
-  const first = new Date(y, mo, 1); const lead = (first.getDay() + 6) % 7; const nd = new Date(y, mo + 1, 0).getDate();
-  let cells = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((h) => '<div class="h">' + h + '</div>').join('');
-  for (let i = 0; i < lead; i++) cells += '<div class="cell blank"></div>';
-  for (let d = 1; d <= nd; d++) {
-    const id = k + '-' + pad(d);
-    const ev = S.db.Ide.filter((i) => i.tanggal === id && i.status !== 'Uploaded').map((i) => '<button class="ev ' + (i.status === 'Mentah' ? 'raw' : '') + '" data-act="toStudio" data-id="' + i.id + '" title="' + esc(i.judul) + '">' + esc(i.judul) + '</button>').join('') +
-      S.db.Post.filter((p) => p.tanggal === id).map((p) => p.url ? '<a class="ev up" href="' + esc(p.url) + '" target="_blank" rel="noopener" title="' + esc(p.judul) + '" style="text-decoration:none">✓ ' + esc(p.judul) + '</a>' : '<span class="ev up" title="' + esc(p.judul) + '">✓ ' + esc(p.judul) + '</span>').join('');
-    cells += '<div class="cell' + (id === today() ? ' today' : '') + '"><span class="n">' + d + '</span>' + ev + '</div>';
-  }
-  const f = S.ideF;
-  const ideas = S.db.Ide.filter((i) => f === 'all' || i.status === f).sort((a, b) => (a.tanggal || '9999').localeCompare(b.tanggal || '9999'));
-  const cnt = (s) => S.db.Ide.filter((i) => i.status === s).length;
-  const recs = S.recs.length ? '<div class="grid4">' + S.recs.map((r, i) => '<div class="card" style="gap:8px;border:' + (i === 0 ? '2px solid var(--blue)' : '') + '"><div class="row between small" style="font-weight:700"><span style="color:var(--blue-d)">' + nice(r.tanggal) + '</span><span class="mut">' + esc(r.tujuan) + ' · ' + esc(r.format) + '</span></div><div style="font-size:16px;font-weight:700;line-height:1.4">' + esc(r.judul) + '</div><div class="small mut">' + esc(r.alasan) + '</div><button class="btn sm soft" data-act="addRec" data-i="' + i + '" style="margin-top:auto">+ Ke bank ide</button></div>').join('') + '</div>' : '';
-  return '<div class="row between" style="align-items:flex-end"><div><h1 class="h1">Bank Ide &amp; Kalender</h1><div class="mut">Simpan ide, jadwalkan, tandai kalau sudah di-upload.</div></div>' +
-    '<div class="card" style="padding:12px 16px;gap:8px;min-width:min(380px,100%)"><div class="row between small"><b>Growth per bulan</b><span class="mut">post · rata-rata tayangan</span></div>' +
-    '<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:44px">' + ms.map((x) => '<div style="height:' + Math.max(2, Math.round(x.avg / mx * 44)) + 'px;background:' + (x.avg ? '#93B4F8' : '#E2E8F0') + ';border-radius:4px"></div>').join('') + '</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;text-align:center" class="tiny mut">' + ms.map((x) => '<span>' + x.n + '<br>' + x.count + ' · ' + (x.avg ? (x.avg >= 1000 ? (x.avg / 1000).toFixed(1).replace('.', ',') + 'rb' : x.avg) : '—') + '</span>').join('') + '</div></div></div>' +
-    '<section class="card"><div class="row between"><div class="row"><div class="h2">Rekomendasi post</div><span class="chip blue">ChatGPT · dari data post-mu</span></div><span class="small mut">Prompt → ChatGPT → tempel jawabannya di sini</span></div>' +
-    '<div class="grid2" style="align-items:start"><div class="steps"><div class="step"><span class="no">1</span><div style="flex:1"><button class="btn" data-act="copyRekom">Salin prompt rekomendasi</button><div class="small mut" style="margin-top:6px">Sudah berisi data post, pilar, dan gaya tulisanmu.</div></div></div>' +
-    '<div class="step"><span class="no">2</span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="pasteRekom" class="small" style="font-weight:600">Tempel jawaban ChatGPT</label><textarea id="pasteRekom" class="paste" placeholder="' + FENCE + 'pbos-ide ..."></textarea><button class="btn darkb" data-act="readRekom">Baca rekomendasi</button></div></div></div>' +
-    '<form class="card" data-sub="insidental" style="background:var(--warn-l);border:1px dashed #E8B04B"><div class="eyebrow" style="color:#92400E">Slot insidental</div><label for="ins" style="font-weight:600">Ada kejadian yang pengin di-post?</label><input id="ins" placeholder="Event, momen kantor, berita…" required><div class="row"><select id="insP" aria-label="Pilar">' + PILAR.map((p) => '<option>' + p + '</option>').join('') + '</select><button class="btn darkb" type="submit">Jadwalkan di slot terdekat</button></div><div class="small mut">Slot kosong berikutnya: ' + nice(nextSlot()) + '</div></form></div>' + recs + '</section>' +
-    '<div class="flex"><section class="card side" style="flex:1 1 440px"><div class="row between"><button class="btn sm ghost" data-act="calPrev" aria-label="Bulan sebelumnya">‹</button><div class="h3">' + MON[mo] + ' ' + y + '</div><button class="btn sm ghost" data-act="calNext" aria-label="Bulan berikutnya">›</button></div>' +
-    '<div class="row small mut" style="gap:14px"><span><span class="ev" style="display:inline;width:auto">Terjadwal</span></span><span><span class="ev raw" style="display:inline;width:auto">Mentah</span></span><span><span class="ev up" style="display:inline;width:auto">Uploaded</span></span></div><div class="cal">' + cells + '</div></section>' +
-    '<section class="card main"><div class="row between"><div class="h3" style="font-size:16px">Bank ide</div><div class="chips">' + [['all', 'Semua ' + S.db.Ide.length]].concat(STATUS.map((s) => [s, s + ' ' + cnt(s)])).map((c) => '<button class="' + (f === c[0] ? 'on' : '') + '" data-act="ideF" data-id="' + c[0] + '">' + c[1] + '</button>').join('') + '</div></div>' +
-    '<form class="row" data-sub="addIdea"><label for="newIdea" class="sr">Ide baru</label><input id="newIdea" placeholder="Tulis ide satu kalimat…" required style="flex:1 1 260px;width:auto"><select id="newPilar" aria-label="Pilar" style="width:auto">' + PILAR.map((p) => '<option>' + p + '</option>').join('') + '</select><button class="btn" type="submit">Simpan</button></form>' +
-    '<div class="list">' + (ideas.length ? ideas.map((i) => '<div style="display:grid;grid-template-columns:minmax(0,1fr) 150px 110px auto;gap:10px;align-items:center;padding:10px 0">' +
-      '<div><div style="font-weight:600;line-height:1.4">' + esc(i.judul) + '</div><div class="small mut">' + esc([i.pilar, i.tujuan, i.format].filter(Boolean).join(' · ')) + '</div></div>' +
-      '<input type="date" value="' + esc(i.tanggal) + '" data-ch="ideDate" data-id="' + i.id + '" aria-label="Tanggal post" style="padding:7px 8px">' +
-      '<button class="chip ' + (i.status === 'Uploaded' ? 'ok' : i.status === 'Terjadwal' ? 'blue' : '') + '" style="border:0;min-height:34px;justify-content:center" data-act="cycle" data-id="' + i.id + '">' + esc(i.status || 'Mentah') + '</button>' +
-      '<div class="row" style="gap:6px"><button class="btn sm soft" data-act="toStudio" data-id="' + i.id + '">Studio</button><button class="btn sm danger" data-act="delIdea" data-id="' + i.id + '">' + (S.confirm === i.id ? 'Yakin?' : 'Hapus') + '</button></div></div>').join('') : '<div class="empty">Belum ada ide di filter ini.</div>') + '</div></section></div>' +
-    '<section class="card dark"><div class="row between"><div class="h2">Gaya tulisanku · dipakai di setiap prompt</div><button class="btn sm ghost" data-act="settings">Edit</button></div>' +
-    '<div class="grid3 small" style="line-height:1.65"><div style="background:#13284A;border-radius:14px;padding:16px"><b style="color:#93B4F8">Gaya umum</b><div>' + esc(prof('gaya_tulisan')) + '</div></div>' +
-    '<div style="background:#13284A;border-radius:14px;padding:16px"><b style="color:#93B4F8">LinkedIn</b><div>' + esc(prof('gaya_linkedin')) + '</div></div>' +
-    '<div style="background:#13284A;border-radius:14px;padding:16px"><b style="color:#93B4F8">Threads</b><div>' + esc(prof('gaya_threads')) + '</div></div></div></section>';
-}
-
-/* ================= STUDIO ================= */
 function curIdea() {
   const list = S.db.Ide;
   let i = list.find((x) => x.id === S.studio.id);
@@ -157,73 +115,6 @@ function promptCek(i) {
     'Balas HANYA dengan satu code block berlabel pbos-cek:\n' + FENCE + 'pbos-cek\n{"skor":80,"aspek":[{"nama":"Hook pembuka","skor":8,"catatan":"..."}],"perbaikan":["..."],"hook_alternatif":["...","..."],"threads_catatan":"..."}\n' + FENCE;
 }
 function jparse(s, d) { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } }
-function pStudio() {
-  const i = curIdea();
-  if (!i) return '<h1 class="h1">Studio</h1><div class="empty">Belum ada ide. Tambahkan dulu di halaman <a href="#ide">Ide</a>.</div>';
-  const fAvg = groupAvg('format').filter((x) => x.n >= 2);
-  const best = fAvg[0] ? fAvg[0].k : '';
-  const cntT = {}; S.db.Post.forEach((p) => { cntT[p.tujuan] = (cntT[p.tujuan] || 0) + 1; });
-  const opsi = jparse(i.opsi_json, []);
-  const cek = jparse(i.cek_json, null);
-  const tab = S.studio.tab;
-  const text = tab === 'li' ? (i.draft_li || '') : (i.draft_th || '');
-  const sel = S.db.Ide.filter((x) => x.status !== 'Uploaded' || x.id === i.id);
-  const sc = (v) => v >= 8 ? 'var(--ok)' : v >= 6 ? 'var(--warn)' : 'var(--bad)';
-  return '<section class="card" style="padding:16px 20px"><div class="row between"><div style="flex:1;min-width:260px"><label for="pickIdea" class="eyebrow">Ide dari bank · ' + esc(i.status) + (i.tanggal ? ' · ' + nice(i.tanggal) : '') + '</label>' +
-    '<select id="pickIdea" data-ch="pickIdea" style="font-size:17px;font-weight:700;border:0;padding:4px 0">' + sel.map((x) => '<option value="' + x.id + '"' + (x.id === i.id ? ' selected' : '') + '>' + esc(x.judul) + '</option>').join('') + '</select></div>' +
-    '<div class="row"><label for="ideNote" class="sr">Catatan cerita</label></div></div>' +
-    '<textarea id="ideNote" data-ch="ideNote" rows="2" placeholder="Cerita atau momen nyata pendukung (opsional, bikin draft jauh lebih kuat). Contoh: waktu di DPR RI…">' + esc(i.catatan) + '</textarea></section>' +
-    '<div class="flex"><aside class="side" style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px">' +
-    '<section class="card"><div class="h3">Format</div>' + FORMAT.map((f) => '<button class="opt' + (i.format === f.n ? ' on' : '') + '" data-act="setFmt" data-id="' + f.n + '"><span class="row between" style="font-weight:700"><span>' + f.n + '</span>' + (f.n === best ? '<span class="tiny" style="color:var(--ok)">Terbaik di data-mu</span>' : '') + '</span><span class="small mut">' + f.why + '</span></button>').join('') + '</section>' +
-    '<section class="card"><div class="h3">Tujuan konten</div><div class="small mut">Target porsi vs post yang sudah ada</div>' + TUJUAN.map((t) => '<button class="opt' + (i.tujuan === t.n ? ' on' : '') + '" data-act="setTuj" data-id="' + t.n + '"><span class="row between" style="font-weight:700"><span>' + t.n + '</span><span class="small mut">' + t.t + '% · kini ' + (cntT[t.n] || 0) + '/' + S.db.Post.length + '</span></span><span class="small mut">' + t.why + '. Ukur: ' + t.ukur + '.</span></button>').join('') + '</section></aside>' +
-    '<section class="main" style="display:flex;flex-direction:column;gap:16px">' +
-    '<div class="card"><div class="row between"><div class="h3">Bikin draft dengan ChatGPT</div><span class="chip blue">3 opsi → pilih 1 → edit</span></div>' +
-    '<div class="steps"><div class="step"><span class="no">1</span><div><button class="btn" data-act="copyDraft">Salin prompt draft</button><div class="small mut" style="margin-top:6px">Tempel di ChatGPT. Isi catatan cerita di atas dulu biar lebih personal.</div></div></div>' +
-    '<div class="step"><span class="no">2</span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="pasteDraft" class="small" style="font-weight:600">Tempel jawaban ChatGPT</label><textarea id="pasteDraft" class="paste" placeholder="' + FENCE + 'pbos-draft ..."></textarea><button class="btn darkb" data-act="readDraft">Baca opsi</button></div></div></div>' +
-    (opsi.length ? '<div class="grid3">' + opsi.map((o, k) => '<div class="card" style="gap:8px;background:var(--bg2)"><div class="eyebrow">Opsi ' + (k + 1) + ' · ' + esc(o.angle) + '</div><div style="font-weight:700;line-height:1.45">' + esc(o.hook) + '</div><div class="small mut" style="white-space:pre-wrap;max-height:160px;overflow:auto">' + esc(o.linkedin) + '</div>' + (o.slides && o.slides.length ? '<div class="tiny mut">Slide: ' + esc(o.slides.join(' · ')) + '</div>' : '') + '<div class="small" style="color:var(--blue-d)">' + esc(o.kenapa) + '</div><button class="btn sm" data-act="pickOpt" data-i="' + k + '" style="margin-top:auto">Pakai opsi ini</button></div>').join('') + '</div>' : '') + '</div>' +
-    '<div class="card"><div class="row between"><div class="seg" role="tablist"><button role="tab" aria-selected="' + (tab === 'li') + '" class="' + (tab === 'li' ? 'on' : '') + '" data-act="tab" data-id="li">LinkedIn</button><button role="tab" aria-selected="' + (tab === 'th') + '" class="' + (tab === 'th' ? 'on' : '') + '" data-act="tab" data-id="th">Threads</button></div>' +
-    '<span class="small mut">' + words(text) + ' kata · ' + String(text).length + ' karakter</span></div>' +
-    '<label for="ed" class="small" style="font-weight:600">Draft ' + (tab === 'li' ? 'LinkedIn: santai, sedikit profesional' : 'Threads: kalem, pendek') + '</label>' +
-    '<textarea id="ed" class="draft" data-ch="ed" placeholder="Pilih opsi dari ChatGPT, atau tulis langsung di sini…">' + esc(text) + '</textarea>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="copyText" data-id="th">Salin Threads</button><button class="btn" data-act="copyText" data-id="li">Salin LinkedIn</button></div></div>' +
-    '<div class="card"><div class="h3">Tandai sudah di-upload</div><form class="row" data-sub="publish"><label for="pubUrl" class="sr">Link post</label><input id="pubUrl" type="url" placeholder="Tempel link post LinkedIn" style="flex:1 1 300px;width:auto"><input id="pubDate" type="date" value="' + today() + '" aria-label="Tanggal upload" style="width:auto"><button class="btn li" type="submit">Uploaded ✓</button></form><div class="small mut">Ide pindah ke status Uploaded dan otomatis masuk ke Log.</div></div></section>' +
-    '<aside class="card side" style="flex:1 1 360px"><div class="row between"><div class="h3">Cek tulisan · 12 sisi</div>' + (cek ? '<span style="font-size:26px;font-weight:800;color:var(--blue-d)">' + esc(cek.skor) + '</span>' : '') + '</div>' +
-    '<div class="steps"><div class="step"><span class="no">1</span><div><button class="btn soft" data-act="copyCek">Salin prompt cek tulisan</button><div class="small mut" style="margin-top:6px">Draft LinkedIn + Threads ikut tersalin.</div></div></div>' +
-    '<div class="step"><span class="no">2</span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="pasteCek" class="sr">Tempel hasil cek</label><textarea id="pasteCek" class="paste" style="min-height:80px" placeholder="' + FENCE + 'pbos-cek ..."></textarea><button class="btn darkb sm" data-act="readCek">Baca hasil cek</button></div></div></div>' +
-    (cek ? '<div class="list">' + (cek.aspek || []).map((a) => '<div class="check"><div class="row between small"><b>' + esc(a.nama) + '</b><b style="color:' + sc(num(a.skor)) + '">' + esc(a.skor) + '/10</b></div><div class="small mut">' + esc(a.catatan) + '</div></div>').join('') + '</div>' +
-      '<div style="background:var(--warn-l);border-radius:14px;padding:14px" class="small"><b style="color:#92400E">Perbaikan paling berdampak</b>' + (cek.perbaikan || []).map((p, k) => '<div>' + (k + 1) + '. ' + esc(p) + '</div>').join('') + '</div>' +
-      ((cek.hook_alternatif || []).length ? '<div class="small"><b>Hook alternatif</b>' + cek.hook_alternatif.map((h) => '<div class="mut">• ' + esc(h) + '</div>').join('') + '</div>' : '') +
-      (cek.threads_catatan ? '<div class="small"><b>Threads</b><div class="mut">' + esc(cek.threads_catatan) + '</div></div>' : '')
-      : '<div class="empty small">Belum dicek. Selesaikan draft, lalu salin prompt cek.</div>') + '</aside></div>';
-}
-
-/* ================= LOG ================= */
-function pLog() {
-  const ps = posts();
-  const sel = ps.find((p) => p.id === S.log.sel) || ps[0];
-  const av = avg(ps.map((p) => num(p.tayangan)).filter((v) => v > 0));
-  const imp = S.imp;
-  return '<div class="row between" style="align-items:flex-end"><div><h1 class="h1">Log Performa</h1><div class="mut">Upload file export LinkedIn, angka masuk sendiri. Klik post untuk detail.</div></div>' +
-    '<button class="btn ghost" data-act="addPost">+ Tambah post manual</button></div>' +
-    '<section class="card"><div class="grid2" style="align-items:center"><label class="drop" for="file"><b style="font-size:15px">Upload export analitik LinkedIn (.xlsx / .csv)</b><span class="small mut">LinkedIn › Analitik › Konten › Ekspor. Pilih rentang 365 hari biar semua post masuk.</span><span class="btn sm" aria-hidden="true">Pilih file</span><input id="file" type="file" accept=".xlsx,.xls,.csv" data-ch="logFile" class="sr"></label>' +
-    '<div class="steps small"><div class="step"><span class="no">1</span><div>Seminggu sekali (misalnya Senin), ekspor analitik dari LinkedIn.</div></div><div class="step"><span class="no">2</span><div>Upload di sini. Tools membaca post, link, tayangan, interaksi, dan pengikut.</div></div><div class="step"><span class="no">3</span><div>Cek ringkasannya, klik Simpan. Beranda, Log, dan Review ikut ter-update.</div></div></div></div>' +
-    (imp ? '<div class="card" style="background:var(--bg2)"><div class="h3">Hasil baca file</div><div class="small">' + imp.msg + '</div><div class="row"><button class="btn" data-act="saveImp">Simpan ke database</button><button class="btn ghost" data-act="cancelImp">Batal</button></div></div>' : '') + '</section>' +
-    '<div class="flex"><section class="card main"><div class="row between"><div class="h3" style="font-size:16px">Semua post</div><span class="small mut">' + ps.length + ' post · rata-rata ' + fmt(av) + ' tayangan</span></div>' +
-    '<div class="scroll"><table class="tbl"><thead><tr><th>Post</th><th>Pilar</th><th class="num">Tayangan</th><th class="num">Reaksi / interaksi</th><th class="num">Link</th></tr></thead><tbody>' +
-    ps.map((p) => '<tr class="click' + (sel && p.id === sel.id ? ' sel' : '') + '" data-act="selPost" data-id="' + p.id + '"><td><div style="font-weight:600">' + esc(p.judul) + '</div><div class="small mut">' + nice(p.tanggal) + ' · ' + esc(p.format || '-') + '</div></td><td class="small mut">' + esc(p.pilar || '-') + '</td><td class="num" style="font-weight:700">' + (p.tayangan ? fmt(p.tayangan) : '—') + '</td><td class="num">' + (p.reaksi ? fmt(p.reaksi) : p.engagement ? fmt(p.engagement) : '—') + '</td><td class="num">' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">Buka ↗</a>' : '<span class="small mut">—</span>') + '</td></tr>').join('') +
-    '</tbody></table></div></section>' +
-    (sel ? '<aside class="card side"><div class="eyebrow">Detail post</div><form data-sub="editPost" data-id="' + sel.id + '" style="display:flex;flex-direction:column;gap:10px">' +
-      '<label class="small" for="pJ" style="font-weight:600">Judul</label><input id="pJ" value="' + esc(sel.judul) + '">' +
-      '<div class="grid2"><div><label class="small" for="pT" style="font-weight:600">Tanggal</label><input id="pT" type="date" value="' + esc(sel.tanggal) + '"></div><div><label class="small" for="pF" style="font-weight:600">Format</label><select id="pF">' + FORMAT.map((f) => f.n).concat(['Repost', 'Teks + link']).map((f) => '<option' + (sel.format === f ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></div></div>' +
-      '<div class="grid2"><div><label class="small" for="pP" style="font-weight:600">Pilar</label><select id="pP">' + PILAR.map((f) => '<option' + (sel.pilar === f ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></div><div><label class="small" for="pTu" style="font-weight:600">Tujuan</label><select id="pTu">' + TUJUAN.map((t) => t.n).concat(['Engagement']).map((f) => '<option' + (sel.tujuan === f ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></div></div>' +
-      '<div class="grid2">' + [['tayangan', 'Tayangan'], ['reaksi', 'Reaksi'], ['komentar', 'Komentar'], ['repost', 'Repost']].map((f) => '<div><label class="small" for="m_' + f[0] + '" style="font-weight:600">' + f[1] + '</label><input id="m_' + f[0] + '" inputmode="numeric" value="' + esc(sel[f[0]]) + '"></div>').join('') + '</div>' +
-      '<div class="small mut">vs rata-rata: ' + (num(sel.tayangan) && av ? ((num(sel.tayangan) / av - 1) * 100 > 0 ? '+' : '') + Math.round((num(sel.tayangan) / av - 1) * 100) + '%' : '—') + (sel.engagement ? ' · interaksi ' + fmt(sel.engagement) : '') + '</div>' +
-      '<label class="small" for="pU" style="font-weight:600">Link post</label><input id="pU" type="url" value="' + esc(sel.url) + '" placeholder="https://www.linkedin.com/…">' +
-      '<label class="small" for="pO" style="font-weight:600">Ada peluang dari post ini?</label><input id="pO" value="' + esc(sel.peluang) + '" placeholder="DM, tawaran kolaborasi, kenalan baru…">' +
-      '<div class="row"><button class="btn" type="submit">Simpan</button>' + (sel.url ? '<a class="btn li" href="' + esc(sel.url) + '" target="_blank" rel="noopener">Buka di LinkedIn ↗</a>' : '') + '<button class="btn sm danger" type="button" data-act="delPost" data-id="' + sel.id + '">' + (S.confirm === sel.id ? 'Yakin hapus?' : 'Hapus') + '</button></div></form></aside>' : '') + '</div>';
-}
-
-/* ================= REVIEW ================= */
 function promptReview() {
   const since = iso(addDays(new Date(), -14));
   const recent = S.db.Post.filter((p) => p.tanggal >= since).map((p) => '- ' + p.judul + ' | ' + p.tanggal + ' | ' + p.pilar + ' | ' + p.format + ' | tayangan ' + (p.tayangan || '?')).join('\n') || '- (tidak ada post 14 hari terakhir)';
@@ -238,29 +129,105 @@ function promptReview() {
 function hbars(list, max) {
   return list.map((x) => '<div class="hbar small"><span style="font-weight:500">' + esc(x.k) + '</span><span class="t"><i style="width:' + Math.round(x.avg / max * 100) + '%"></i></span><span class="num mut"><b style="color:var(--ink)">' + fmt(x.avg) + '</b> · ' + x.n + ' post</span></div>').join('');
 }
+/* ================= STUDIO (ide + draft + cek + carousel + upload) ================= */
+const STICKERS = 'books,brain,bullseye,chart_increasing,eyes,file_folder,gear,glowing_star,graduation_cap,hammer_and_wrench,hot_beverage,laptop,light_bulb,magnifying_glass_tilted_left,memo,mobile_phone,open_book,paperclip,pushpin,puzzle_piece,rocket,sparkles,speech_balloon,spiral_calendar,star,thinking_face,trophy';
+function promptCarousel(i) {
+  return 'Kamu desainer carousel LinkedIn untuk Ali Irawan. Ubah tulisan di bawah jadi carousel 7–9 slide memakai template milik Ali.\n\n' + brandCtx() +
+    '\n\nIDE: ' + i.judul + '\nTUJUAN: ' + (i.tujuan || '-') + '\nCatatan cerita: ' + (i.catatan || '-') + '\n\nDRAFT LINKEDIN:\n"""\n' + (i.draft_li || '(belum ada draft, buat dari ide di atas)') + '\n"""\n\n' +
+    'ATURAN TEMPLATE (ukuran 1080x1350):\n' +
+    '- layout: cover | notes | statement | browser | list | number | cta. Slide 1 wajib cover, slide terakhir wajib cta.\n' +
+    '- Field per layout: cover → title, sub, chip, chip2, pos ("top" kalau foto punya area polos di atas). notes → heading, body. statement → label, title, body (opsional), chip, pos ("center" untuk slide tanpa foto). list → title, items[] (3–4 poin). browser → title, url, shotHint, items[]. number → label, number, caption, chip. cta → title, bubbles [{"t":"...","me":false},{"t":"...","me":true}], note.\n' +
+    '- Teks: *kata* = aksen serif miring, **kata** = highlight biru, \\n = baris baru. Judul pendek dan nendang. Opsional "size" (px) untuk judul panjang.\n' +
+    '- Latar: maksimal 2 slide berfoto pakai "photo":"FOTO1" / "photo":"FOTO2" + "photoHint" (foto apa yang cocok). Cover sebaiknya FOTO1. Slide lain pakai "bg":"ink" (navy) atau "bg":"warm" (cokelat-oranye), selang-seling.\n' +
+    '- Stiker: maksimal 2 per slide, satu besar + satu kecil, menempel di sudut/tepi: "stickers":[{"n":"nama","at":"tr|tl|mr|ml|br|bl|tr-s|tl-s|br-s|bl-s","r":-12..12}]. Jangan menutupi wajah atau teks, jangan berserakan. Nama yang tersedia: ' + STICKERS + '.\n' +
+    '- Jabatan selalu "People Development". CTA gaya Ali, misalnya "Komentar pendapatmu yaa, maybe I\'ll post it on the next one 👀". Angka yang belum pasti tulis [xx].\n\n' +
+    'Balas HANYA dengan satu code block berlabel pbos-carousel:\n' + FENCE + 'pbos-carousel\n{"judul":"...","slides":[{"layout":"cover","photo":"FOTO1","photoHint":"...","pos":"top","title":"...","sub":"...","chip":"as a People Development officer 👋","chip2":"swipe yaa →","stickers":[{"n":"sparkles","at":"tr-s"}]}]}\n' + FENCE;
+}
+function ideaRow(x, cur) {
+  const st = x.status || 'Mentah';
+  return '<div class="row" style="gap:8px;padding:8px 10px;border-radius:12px;' + (cur ? 'background:var(--blue-l);' : '') + 'flex-wrap:nowrap">' +
+    '<button class="chip ' + (st === 'Uploaded' ? 'ok' : st === 'Terjadwal' ? 'blue' : '') + '" style="border:0;min-height:30px;flex:0 0 auto" data-act="cycle" data-id="' + x.id + '" title="Ganti status">' + esc(st.slice(0, 3)) + '</button>' +
+    '<button data-act="selIdea" data-id="' + x.id + '" style="border:0;background:transparent;text-align:left;flex:1;min-width:0;padding:4px 0"><div style="font-weight:600;line-height:1.35;font-size:13px">' + esc(x.judul) + '</div><div class="tiny mut">' + (x.tanggal ? nice(x.tanggal) : 'belum dijadwalkan') + (x.pilar ? ' · ' + esc(x.pilar) : '') + '</div></button>' +
+    '<button class="btn sm danger" style="min-height:30px;padding:4px 8px;flex:0 0 auto" data-act="delIdea" data-id="' + x.id + '" aria-label="Hapus ide">' + (S.confirm === x.id ? 'Yakin?' : '✕') + '</button></div>';
+}
+function pStudio() {
+  const i = curIdea();
+  const showDone = S.ideF === 'Uploaded';
+  const list = S.db.Ide.filter((x) => showDone ? x.status === 'Uploaded' : x.status !== 'Uploaded').sort((a, b) => (a.tanggal || '9999').localeCompare(b.tanggal || '9999'));
+  const done = S.db.Ide.filter((x) => x.status === 'Uploaded').length;
+  const fAvg = groupAvg('format').filter((x) => x.n >= 2);
+  const best = fAvg[0] ? fAvg[0].k : '';
+  const recs = S.recs.length ? '<div class="list" style="margin-top:6px">' + S.recs.map((r, k) => '<div class="row between" style="padding:8px 0;flex-wrap:nowrap"><div style="min-width:0"><div style="font-weight:600;font-size:13px">' + esc(r.judul) + '</div><div class="tiny mut">' + nice(r.tanggal) + ' · ' + esc(r.tujuan) + ' · ' + esc(r.alasan) + '</div></div><button class="btn sm soft" data-act="addRec" data-i="' + k + '">+</button></div>').join('') + '</div>' : '';
+  const side = '<aside class="card side" style="flex:1 1 320px;max-width:400px;gap:10px">' +
+    '<div class="row between"><div class="h3">Bank ide</div><div class="chips"><button class="' + (!showDone ? 'on' : '') + '" data-act="ideF" data-id="all">Aktif</button><button class="' + (showDone ? 'on' : '') + '" data-act="ideF" data-id="Uploaded">Uploaded ' + done + '</button></div></div>' +
+    '<form class="row" data-sub="addIdea" style="flex-wrap:nowrap"><label for="newIdea" class="sr">Ide baru</label><input id="newIdea" placeholder="Ide baru / kejadian insidental…" required><select id="newPilar" aria-label="Pilar" style="display:none">' + PILAR.map((p) => '<option>' + p + '</option>').join('') + '</select><button class="btn sm" type="submit">+</button></form>' +
+    '<div class="list">' + (list.length ? list.map((x) => ideaRow(x, i && x.id === i.id)).join('') : '<div class="empty small">Belum ada ide.</div>') + '</div>' +
+    '<details style="border-top:1px solid var(--line2);padding-top:10px"><summary class="small" style="font-weight:700;cursor:pointer">Minta rekomendasi ide (ChatGPT)</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="btn sm" data-act="copyRekom">1 · Salin prompt rekomendasi</button><label for="pasteRekom" class="sr">Tempel jawaban</label><textarea id="pasteRekom" class="paste" style="min-height:70px" placeholder="2 · Tempel jawaban ' + FENCE + 'pbos-ide"></textarea><button class="btn sm darkb" data-act="readRekom">Baca</button>' + recs + '</div></details></aside>';
+  if (!i) return '<h1 class="h1">Studio</h1><div class="flex">' + side + '<div class="card main"><div class="empty">Tambahkan ide di kiri dulu yaa.</div></div></div>';
+  const step = S.studio.step || 'draft';
+  const opsi = jparse(i.opsi_json, []);
+  const cek = jparse(i.cek_json, null);
+  const tab = S.studio.tab;
+  const text = tab === 'li' ? (i.draft_li || '') : (i.draft_th || '');
+  const sc = (v) => v >= 8 ? 'var(--ok)' : v >= 6 ? 'var(--warn)' : 'var(--bad)';
+  const sel = (id, ch, opts, val, lbl) => '<div style="flex:1 1 160px"><label class="tiny mut" style="font-weight:700" for="' + id + '">' + lbl + '</label><select id="' + id + '" data-ch="' + ch + '">' + '<option value="">—</option>' + opts.map((o) => '<option' + (val === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select></div>';
+  const steps = [['draft', '1 · Draft'], ['cek', '2 · Cek tulisan'], ['carousel', '3 · Carousel'], ['upload', '4 · Upload']];
+  let body = '';
+  if (step === 'draft') {
+    body = '<div class="grid2" style="align-items:start"><div class="steps"><div class="step"><span class="no">1</span><div><button class="btn" data-act="copyDraft">Salin prompt draft</button><div class="small mut" style="margin-top:6px">Tempel di ChatGPT / Claude.</div></div></div>' +
+      '<div class="step"><span class="no">2</span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="pasteDraft" class="sr">Tempel jawaban</label><textarea id="pasteDraft" class="paste" style="min-height:80px" placeholder="Tempel jawaban ' + FENCE + 'pbos-draft"></textarea><button class="btn sm darkb" data-act="readDraft">Baca 3 opsi</button></div></div></div>' +
+      (opsi.length ? '<div class="list">' + opsi.map((o, k) => '<div style="padding:10px 0;display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0"><div class="eyebrow">Opsi ' + (k + 1) + ' · ' + esc(o.angle) + '</div><div style="font-weight:600;font-size:13px;line-height:1.45">' + esc(o.hook) + '</div><div class="tiny mut">' + esc(o.kenapa) + '</div></div><button class="btn sm" data-act="pickOpt" data-i="' + k + '">Pakai</button></div>').join('') + '</div>' : '<div class="empty small">3 opsi dari ChatGPT muncul di sini.</div>') + '</div>' +
+      '<div class="row between"><div class="seg" role="tablist"><button role="tab" aria-selected="' + (tab === 'li') + '" class="' + (tab === 'li' ? 'on' : '') + '" data-act="tab" data-id="li">LinkedIn</button><button role="tab" aria-selected="' + (tab === 'th') + '" class="' + (tab === 'th' ? 'on' : '') + '" data-act="tab" data-id="th">Threads</button></div><span class="small mut">' + words(text) + ' kata</span></div>' +
+      '<label for="ed" class="sr">Draft</label><textarea id="ed" class="draft" style="min-height:340px" data-ch="ed" placeholder="Pilih opsi atau tulis langsung…">' + esc(text) + '</textarea>' +
+      '<div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="copyText" data-id="th">Salin Threads</button><button class="btn" data-act="copyText" data-id="li">Salin LinkedIn</button></div>';
+  } else if (step === 'cek') {
+    body = '<div class="grid2" style="align-items:start"><div class="steps"><div class="step"><span class="no">1</span><div><button class="btn soft" data-act="copyCek">Salin prompt cek tulisan</button><div class="small mut" style="margin-top:6px">Draft LinkedIn + Threads ikut tersalin.</div></div></div><div class="step"><span class="no">2</span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="pasteCek" class="sr">Tempel hasil cek</label><textarea id="pasteCek" class="paste" style="min-height:80px" placeholder="Tempel ' + FENCE + 'pbos-cek"></textarea><button class="btn sm darkb" data-act="readCek">Baca hasil</button></div></div></div>' +
+      (cek ? '<div><div class="row between"><b>Skor</b><span style="font-size:30px;font-weight:800;color:var(--blue-d)">' + esc(cek.skor) + '</span></div><div style="background:var(--warn-l);border-radius:14px;padding:12px" class="small"><b style="color:#92400E">Perbaikan paling berdampak</b>' + (cek.perbaikan || []).map((p, k) => '<div>' + (k + 1) + '. ' + esc(p) + '</div>').join('') + '</div>' + ((cek.hook_alternatif || []).length ? '<div class="small" style="margin-top:8px"><b>Hook alternatif</b>' + cek.hook_alternatif.map((h) => '<div class="mut">• ' + esc(h) + '</div>').join('') + '</div>' : '') + '</div>' : '<div class="empty small">Belum dicek.</div>') + '</div>' +
+      (cek ? '<div class="grid2" style="gap:0 24px">' + (cek.aspek || []).map((a) => '<div class="check" style="border-top:1px solid var(--line2)"><div class="row between small"><b>' + esc(a.nama) + '</b><b style="color:' + sc(num(a.skor)) + '">' + esc(a.skor) + '/10</b></div><div class="small mut">' + esc(a.catatan) + '</div></div>').join('') + '</div>' : '');
+  } else if (step === 'carousel') {
+    const cj = jparse(i.carousel_json, null);
+    const ph = S.photos || [];
+    body = '<div class="grid2" style="align-items:start"><div class="steps"><div class="step"><span class="no">1</span><div><button class="btn" data-act="copyCarousel">Salin prompt carousel</button><div class="small mut" style="margin-top:6px">Isinya draft LinkedIn + aturan template carousel-mu.</div></div></div>' +
+      '<div class="step"><span class="no">2</span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="pasteCar" class="sr">Tempel JSON carousel</label><textarea id="pasteCar" class="paste" style="min-height:80px" placeholder="Tempel ' + FENCE + 'pbos-carousel"></textarea><button class="btn sm darkb" data-act="readCarousel">Buat preview</button></div></div></div>' +
+      '<div class="steps"><div class="step"><span class="no">3</span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><b class="small">Upload maksimal 2 fotomu</b>' +
+      [0, 1].map((k) => '<label class="row" style="gap:10px;flex-wrap:nowrap;border:1px dashed var(--blue-m);border-radius:12px;padding:8px 10px;cursor:pointer"><span class="chip blue">FOTO' + (k + 1) + '</span><span class="small mut" style="flex:1">' + (ph[k] ? 'Terpasang ✓ (klik untuk ganti)' : (cj ? esc((cj.slides || []).filter((s) => s.photo === 'FOTO' + (k + 1)).map((s) => s.photoHint).join(' / ') || 'tidak dipakai') : 'pilih foto')) + '</span><input type="file" accept="image/*" class="sr" data-ch="carPhoto" data-k="' + k + '"></label>').join('') +
+      '<div class="tiny mut">Foto hanya disimpan di browser ini, tidak diunggah ke Sheet. Catat di _katalog-foto.csv kalau sudah dipakai.</div></div></div>' +
+      '<div class="step"><span class="no">4</span><div class="row"><button class="btn li" data-act="carPdf"' + (cj ? '' : ' disabled') + '>Download PDF</button><span class="small mut">' + (cj ? (cj.slides || []).length + ' slide' : 'buat preview dulu') + '</span></div></div></div></div>' +
+      (cj ? '<iframe id="carFrame" src="carousel.html?embed=1" title="Preview carousel" style="width:100%;height:470px;border:1px solid var(--line);border-radius:16px;background:#1b2333" data-loaded="0"></iframe>' : '<div class="empty small">Preview carousel muncul di sini.</div>');
+  } else {
+    body = '<form class="row" data-sub="publish"><label for="pubUrl" class="sr">Link post</label><input id="pubUrl" type="url" placeholder="Tempel link post LinkedIn" style="flex:1 1 300px;width:auto"><input id="pubDate" type="date" value="' + today() + '" aria-label="Tanggal upload" style="width:auto"><button class="btn li" type="submit">Uploaded ✓</button></form><div class="small mut">Ide pindah ke Uploaded dan otomatis masuk ke Review.</div>';
+  }
+  return '<div class="flex">' + side + '<section class="main" style="display:flex;flex-direction:column;gap:16px">' +
+    '<div class="card" style="gap:10px"><div class="row between"><div style="min-width:0"><div class="eyebrow">' + esc(i.status || 'Mentah') + (i.tanggal ? ' · ' + nice(i.tanggal) : '') + '</div><div class="h2" style="font-size:20px">' + esc(i.judul) + '</div></div><input type="date" value="' + esc(i.tanggal) + '" data-ch="ideDate" data-id="' + i.id + '" aria-label="Tanggal post" style="width:auto"></div>' +
+    '<div class="row" style="align-items:flex-end">' + sel('sPil', 'sPilar', PILAR, i.pilar, 'Pilar') + sel('sFmt', 'sFormat', FORMAT.map((f) => f.n), i.format, 'Format' + (best ? ' (terbaik di datamu: ' + best + ')' : '')) + sel('sTuj', 'sTujuan', TUJUAN.map((t) => t.n), i.tujuan, 'Tujuan') + '</div>' +
+    '<label for="ideNote" class="sr">Catatan cerita</label><textarea id="ideNote" data-ch="ideNote" rows="2" placeholder="Cerita / momen nyata pendukung (bikin draft jauh lebih personal)">' + esc(i.catatan) + '</textarea></div>' +
+    '<div class="card"><div class="seg" role="tablist" style="align-self:flex-start;flex-wrap:wrap">' + steps.map((s) => '<button role="tab" aria-selected="' + (step === s[0]) + '" class="' + (step === s[0] ? 'on' : '') + '" data-act="step" data-id="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' + body + '</div></section></div>';
+}
+
+/* ================= REVIEW (log + review) ================= */
 function pReview() {
-  const P = S.db.Post;
+  const P = S.db.Post; const ps = posts();
   const av = avg(P.map((p) => num(p.tayangan)).filter((v) => v > 0));
   const ar = avg(P.map((p) => num(p.reaksi)).filter((v) => v > 0));
   const ms = lastMonths(6);
   const perM = (ms.reduce((a, b) => a + b.count, 0) / 6).toFixed(1).replace('.', ',');
-  const gp = groupAvg('pilar'), gf = groupAvg('format'), gt = groupAvg('tujuan');
-  const max = Math.max(1, ...gp.concat(gf, gt).map((x) => x.avg));
+  const gp = groupAvg('pilar'), gf = groupAvg('format');
+  const max = Math.max(1, ...gp.concat(gf).map((x) => x.avg));
   const rv = S.db.Review.slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
   const cur = rv[0]; const j = cur ? jparse(cur.json, {}) : null;
   const list = (a) => (a || []).map((x) => '<li>' + esc(x) + '</li>').join('');
-  return '<div><div class="eyebrow">Review · dari ' + P.length + ' post</div><h1 class="h1">' + esc(j && j.judul ? j.judul : 'Review performa') + '</h1></div>' +
-    (P.length < 20 ? '<div class="card small" style="background:#FDF3DC;border:0;color:#7A4A06;padding:12px 16px">Sampel masih kecil (' + P.length + ' post). Pilar, format, dan bahasa saling tumpang tindih, jadi kesimpulan masih tentatif.</div>' : '') +
-    '<div class="grid4"><div class="stat"><div class="small mut">Post per bulan (6 bln)</div><b>' + perM + '</b><div class="small mut">target ' + prof('target_bulanan', 8) + '</div></div><div class="stat"><div class="small mut">Tayangan per post</div><b>' + fmt(av) + '</b></div><div class="stat"><div class="small mut">Reaksi per post</div><b>' + fmt(ar) + '</b></div><div class="stat"><div class="small mut">Konsistensi minggu lalu</div><b>' + Math.round(weekScore(addDays(weekStart(new Date()), -7)) / 6 * 100) + '%</b></div></div>' +
-    '<section class="card"><div class="h3">Rata-rata tayangan per pilar</div>' + hbars(gp, max) + '<div class="h3" style="margin-top:8px">Per format</div>' + hbars(gf, max) + '<div class="h3" style="margin-top:8px">Per tujuan</div>' + hbars(gt, max) + '</section>' +
-    '<section class="card"><div class="row between"><div class="h3">Buat review mingguan dengan ChatGPT</div><span class="small mut">Idealnya tiap Sabtu</span></div><div class="grid2" style="align-items:start"><div class="step"><span class="no">1</span><div><button class="btn" data-act="copyReview">Salin prompt review</button><div class="small mut" style="margin-top:6px">Sudah berisi semua angka, ritme, dan metrik.</div></div></div>' +
-    '<div class="step"><span class="no">2</span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="pasteReview" class="sr">Tempel review</label><textarea id="pasteReview" class="paste" style="min-height:80px" placeholder="' + FENCE + 'pbos-review ..."></textarea><button class="btn darkb" data-act="readReview">Simpan review</button></div></div></div></section>' +
-    (j ? '<div class="grid2"><section class="card"><div class="h3" style="color:var(--ok)">Yang berhasil</div><ul style="margin:0;padding-left:18px;line-height:1.7">' + list(j.berhasil) + '</ul></section><section class="card"><div class="h3" style="color:var(--bad)">Yang kurang</div><ul style="margin:0;padding-left:18px;line-height:1.7">' + list(j.kurang) + '</ul></section></div>' +
-      '<section class="card dark"><div class="small" style="color:#93B4F8;font-weight:600">Eksperimen minggu depan · review ' + nice(cur.tanggal) + '</div><div style="font-size:18px;font-weight:600;line-height:1.5">' + esc(j.eksperimen) + '</div>' +
-      ((j.ide || []).length ? '<div class="list" style="border-top:1px solid #2A4270">' + j.ide.map((x, k) => '<div class="row between" style="padding:8px 0;border-color:#2A4270"><span><b>' + esc(x.judul) + '</b> <span class="mut small">' + esc([x.pilar, x.tujuan, x.format].join(' · ')) + '</span></span><button class="btn sm ghost" data-act="revIde" data-i="' + k + '">+ Ke bank ide</button></div>').join('') + '</div>' : '') + '</section>' : '') +
-    (rv.length > 1 ? '<section class="card"><div class="h3">Riwayat review</div><div class="list">' + rv.slice(1).map((r) => '<div class="row between" style="padding:8px 0"><span>' + esc(r.judul) + '</span><span class="small mut">' + nice(r.tanggal) + '</span></div>').join('') + '</div></section>' : '');
+  const imp = S.imp;
+  return '<div class="row between" style="align-items:flex-end"><div><h1 class="h1">Review</h1><div class="mut">Data post + evaluasi mingguan dalam satu halaman.</div></div><div class="row"><label class="btn ghost" for="file" style="cursor:pointer">Upload export LinkedIn<input id="file" type="file" accept=".xlsx,.xls,.csv" data-ch="logFile" class="sr"></label><button class="btn ghost" data-act="addPost">+ Post manual</button></div></div>' +
+    (imp ? '<div class="card" style="background:var(--bg2)"><div class="h3">Hasil baca file</div><div class="small">' + imp.msg + '</div><div class="row"><button class="btn" data-act="saveImp">Simpan</button><button class="btn ghost" data-act="cancelImp">Batal</button></div></div>' : '') +
+    '<div class="grid4"><div class="stat"><div class="small mut">Post / bulan (6 bln)</div><b>' + perM + '</b><div class="small mut">target ' + prof('target_bulanan', 8) + '</div></div><div class="stat"><div class="small mut">Tayangan / post</div><b>' + fmt(av) + '</b></div><div class="stat"><div class="small mut">Reaksi / post</div><b>' + fmt(ar) + '</b></div><div class="stat"><div class="small mut">Konsistensi minggu lalu</div><b>' + Math.round(weekScore(addDays(weekStart(new Date()), -7)) / 6 * 100) + '%</b></div></div>' +
+    '<div class="flex"><section class="card main"><div class="row between"><div class="h3" style="font-size:16px">Semua post</div><span class="small mut">' + ps.length + ' post · klik untuk edit' + (P.length < 20 ? ' · sampel masih kecil, kesimpulan tentatif' : '') + '</span></div>' +
+    '<div class="scroll"><table class="tbl" style="min-width:620px"><thead><tr><th>Post</th><th>Pilar</th><th class="num">Tayangan</th><th class="num">Reaksi</th><th class="num">Link</th></tr></thead><tbody>' +
+    ps.map((p) => '<tr class="click" data-act="editPostM" data-id="' + p.id + '"><td><div style="font-weight:600">' + esc(p.judul) + '</div><div class="small mut">' + nice(p.tanggal) + ' · ' + esc(p.format || '-') + (p.peluang ? ' · 💡 ' + esc(p.peluang) : '') + '</div></td><td class="small mut">' + esc(p.pilar || '-') + '</td><td class="num" style="font-weight:700">' + (p.tayangan ? fmt(p.tayangan) : '—') + '</td><td class="num">' + (p.reaksi ? fmt(p.reaksi) : p.engagement ? fmt(p.engagement) : '—') + '</td><td class="num">' + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener" data-stop="1">Buka ↗</a>' : '—') + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<div class="h3" style="margin-top:6px">Rata-rata tayangan per pilar</div>' + hbars(gp, max) + '<div class="h3">Per format</div>' + hbars(gf, max) + '</section>' +
+    '<aside class="side" style="display:flex;flex-direction:column;gap:16px"><section class="card"><div class="h3">Review mingguan (ChatGPT)</div><div class="step"><span class="no">1</span><button class="btn" data-act="copyReview">Salin prompt review</button></div><div class="step"><span class="no">2</span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="pasteReview" class="sr">Tempel review</label><textarea id="pasteReview" class="paste" style="min-height:70px" placeholder="Tempel ' + FENCE + 'pbos-review"></textarea><button class="btn sm darkb" data-act="readReview">Simpan review</button></div></div></section>' +
+    (j ? '<section class="card dark"><div class="small" style="color:#93B4F8;font-weight:600">Review ' + nice(cur.tanggal) + '</div><div style="font-size:17px;font-weight:700;line-height:1.4">' + esc(j.judul) + '</div><div class="small"><b style="color:#86EFAC">Berhasil</b><ul style="margin:4px 0 0;padding-left:18px">' + list(j.berhasil) + '</ul></div><div class="small"><b style="color:#FCA5A5">Kurang</b><ul style="margin:4px 0 0;padding-left:18px">' + list(j.kurang) + '</ul></div><div class="small"><b style="color:#93B4F8">Eksperimen</b><div>' + esc(j.eksperimen) + '</div></div>' +
+      ((j.ide || []).length ? '<div class="small"><b style="color:#93B4F8">Ide</b>' + j.ide.map((x, k) => '<div class="row between" style="padding:4px 0;flex-wrap:nowrap"><span>' + esc(x.judul) + '</span><button class="btn sm ghost" data-act="revIde" data-i="' + k + '">+</button></div>').join('') + '</div>' : '') + '</section>' : '') + '</aside></div>';
 }
-
 /* ================= NETWORKING ================= */
 function autoLevel(t) {
   const s = ' ' + String(t || '').toLowerCase() + ' ';
@@ -319,6 +286,19 @@ function pNet() {
 /* ================= MODAL ================= */
 const PROFIL_FIELDS = [['target_bulanan', 'Target post per bulan', 1], ['total_post', 'Total semua post (sepanjang waktu)', 1], ['positioning', 'Positioning', 2], ['audiens', 'Audiens', 2], ['pilar', 'Pilar konten', 2], ['tujuan_mix', 'Target porsi tujuan', 2], ['gaya_tulisan', 'Gaya tulisan umum', 6], ['gaya_linkedin', 'Gaya LinkedIn', 3], ['gaya_threads', 'Gaya Threads', 3], ['topik_hindari', 'Topik dihindari', 2]];
 function modalHtml() {
+  if (S.modal === 'editPost') {
+    const sel = S.db.Post.find((p) => p.id === S.log.sel); if (!sel) return '';
+    const av = avg(S.db.Post.map((p) => num(p.tayangan)).filter((v) => v > 0));
+    return '<div class="modal" data-act="closeModal"><form class="card" data-sub="editPost" data-id="' + sel.id + '"><div class="row between"><div class="h2">Detail post</div><button type="button" class="btn sm ghost" data-act="closeModal">Tutup</button></div>' +
+      '<label class="small" for="pJ" style="font-weight:600">Judul</label><input id="pJ" value="' + esc(sel.judul) + '">' +
+      '<div class="grid2"><div><label class="small" for="pT" style="font-weight:600">Tanggal</label><input id="pT" type="date" value="' + esc(sel.tanggal) + '"></div><div><label class="small" for="pF" style="font-weight:600">Format</label><select id="pF">' + FORMAT.map((f) => f.n).concat(['Repost', 'Teks + link']).map((f) => '<option' + (sel.format === f ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></div></div>' +
+      '<div class="grid2"><div><label class="small" for="pP" style="font-weight:600">Pilar</label><select id="pP">' + PILAR.map((f) => '<option' + (sel.pilar === f ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></div><div><label class="small" for="pTu" style="font-weight:600">Tujuan</label><select id="pTu">' + TUJUAN.map((t) => t.n).concat(['Engagement']).map((f) => '<option' + (sel.tujuan === f ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></div></div>' +
+      '<div class="grid4">' + [['tayangan', 'Tayangan'], ['reaksi', 'Reaksi'], ['komentar', 'Komentar'], ['repost', 'Repost']].map((f) => '<div><label class="small" for="m_' + f[0] + '" style="font-weight:600">' + f[1] + '</label><input id="m_' + f[0] + '" inputmode="numeric" value="' + esc(sel[f[0]]) + '"></div>').join('') + '</div>' +
+      '<div class="small mut">vs rata-rata: ' + (num(sel.tayangan) && av ? (num(sel.tayangan) >= av ? '+' : '') + Math.round((num(sel.tayangan) / av - 1) * 100) + '%' : '—') + (sel.engagement ? ' · interaksi ' + fmt(sel.engagement) : '') + '</div>' +
+      '<label class="small" for="pU" style="font-weight:600">Link post</label><input id="pU" type="url" value="' + esc(sel.url) + '">' +
+      '<label class="small" for="pO" style="font-weight:600">Ada peluang dari post ini?</label><input id="pO" value="' + esc(sel.peluang) + '" placeholder="DM, tawaran kolaborasi, kenalan baru…">' +
+      '<div class="row"><button class="btn" type="submit">Simpan</button>' + (sel.url ? '<a class="btn li" href="' + esc(sel.url) + '" target="_blank" rel="noopener" data-stop="1">Buka di LinkedIn ↗</a>' : '') + '<button class="btn sm danger" type="button" data-act="delPost" data-id="' + sel.id + '">' + (S.confirm === sel.id ? 'Yakin hapus?' : 'Hapus') + '</button></div></form></div>';
+  }
   if (S.modal === 'settings') {
     return '<div class="modal" data-act="closeModal"><form class="card" data-sub="settings"><div class="row between"><div class="h2">Pengaturan & profil brand</div><button type="button" class="btn sm ghost" data-act="closeModal">Tutup</button></div>' +
       PROFIL_FIELDS.map((f) => '<label class="small" style="font-weight:600" for="pf_' + f[0] + '">' + f[1] + '</label>' + (f[2] === 1 ? '<input id="pf_' + f[0] + '" value="' + esc(prof(f[0])) + '">' : '<textarea id="pf_' + f[0] + '" rows="' + f[2] + '">' + esc(prof(f[0])) + '</textarea>')).join('') +
@@ -349,9 +329,10 @@ function render() {
   if (!S.key && !S.demo) { app.innerHTML = lockScreen(); return; }
   const fa = document.activeElement;
   const keep = fa && fa.id && (fa.tagName === 'TEXTAREA' || fa.tagName === 'INPUT') ? { id: fa.id, s: fa.selectionStart, e: fa.selectionEnd } : null;
-  const pastes = {}; document.querySelectorAll('.paste,#ins,#newIdea,#rq,#pubUrl').forEach((el) => { pastes[el.id] = el.value; });
-  const P = { beranda: pBeranda, ide: pIde, studio: pStudio, log: pLog, review: pReview, networking: pNet }[S.page] || pBeranda;
+  const pastes = {}; document.querySelectorAll('.paste,#newIdea,#rq,#pubUrl').forEach((el) => { pastes[el.id] = el.value; });
+  const P = { beranda: pBeranda, ide: pStudio, studio: pStudio, log: pReview, review: pReview, networking: pNet }[S.page] || pBeranda;
   app.innerHTML = '<div class="wrap">' + header() + P() + '</div>' + modalHtml();
   Object.keys(pastes).forEach((id) => { const el = document.getElementById(id); if (el && pastes[id] && !el.value) el.value = pastes[id]; });
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); try { el.setSelectionRange(keep.s, keep.e); } catch (e) {} } }
+  if (window.afterRender) window.afterRender();
 }

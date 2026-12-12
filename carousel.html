@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Carousel · Ali Irawan</title>
+<style>
+@font-face{font-family:"Serif";src:url(assets/fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-style:italic;font-weight:400}
+@font-face{font-family:"Serif";src:url(assets/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-style:normal;font-weight:400}
+@font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-800-normal.woff2) format("woff2");font-weight:800}
+:root{--blue:#2F7BF6;--ink:#0B1A33;--tsh:0 2px 3px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.55),0 10px 40px rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+body{margin:0;background:#222;display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px 0;font-family:Inter,sans-serif}
+.slide{position:relative;width:1080px;height:1350px;overflow:hidden;background:#0B1A33;color:#fff;flex:0 0 auto}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.bg.ink{background:radial-gradient(900px 600px at 85% 10%,rgba(47,123,246,.55),transparent 60%),radial-gradient(700px 500px at 0% 100%,rgba(47,123,246,.25),transparent 60%),linear-gradient(160deg,#0E1F3D,#060D1C)}
+.bg.warm{background:radial-gradient(900px 650px at 90% 0%,rgba(217,119,87,.55),transparent 60%),radial-gradient(700px 520px at 0% 100%,rgba(240,170,90,.25),transparent 60%),linear-gradient(160deg,#2A1A14,#120B08)}
+.bg.ink::after,.bg.warm::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:60px 60px}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.15) 30%,rgba(0,0,0,.2) 52%,rgba(0,0,0,.85) 100%)}
+.shade.top{background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.45) 35%,rgba(0,0,0,.2) 65%,rgba(0,0,0,.65) 100%)}
+.shade.full{background:rgba(6,14,30,.62)}
+.ph{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#24324d 0 30px,#1d2a42 30px 60px);display:grid;place-items:center;color:#9fb3d9;font-size:30px;font-weight:600}
+.layer{position:absolute;inset:0;padding:96px 84px 150px;display:flex;flex-direction:column}
+.serif{font-family:"Serif",serif;font-style:italic;font-weight:400;letter-spacing:-.5px}
+.hl{background:var(--blue);color:#fff;padding:0 .18em;border-radius:.18em;text-shadow:none}
+.title{font-weight:800;letter-spacing:-2.5px;line-height:.98;text-shadow:var(--tsh)}
+.title .serif{font-size:1.12em;letter-spacing:-1px;line-height:.9}
+.sub,.lbl,.cap,.note{text-shadow:var(--tsh)}
+.chip{display:inline-block;background:var(--blue);color:#fff;font-weight:600;font-size:30px;padding:14px 26px;border-radius:30px;box-shadow:0 10px 30px rgba(20,60,150,.35);align-self:flex-start;line-height:1.25}
+.chip .hl{background:#fff;color:var(--blue)}
+.chip.grey{background:#E9E9EB;color:#111;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.chip.tail-r{border-bottom-right-radius:8px}
+.chip.tail-l{border-bottom-left-radius:8px}
+.win{background:#fff;color:#111;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+.win .bar{height:64px;background:#F3F3F5;border-bottom:1px solid #E3E3E8;display:flex;align-items:center;gap:12px;padding:0 24px;font-size:24px;font-weight:600;color:#6b6b72}
+.win .bar i{width:18px;height:18px;border-radius:50%;display:block}
+.win .bar .url{flex:1;margin-left:18px;background:#fff;border:1px solid #E3E3E8;border-radius:12px;padding:8px 16px;font-weight:500;font-size:22px;color:#555}
+.win .body{padding:40px 44px;font-size:34px;line-height:1.45;font-weight:500}
+.win .body h3{margin:0 0 18px;font-size:40px;font-weight:800;letter-spacing:-.8px;line-height:1.15}
+.notes-head{color:#E0A100;font-weight:600;font-size:24px}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px}
+.items li{display:flex;gap:18px;align-items:flex-start;font-size:33px;line-height:1.35}
+.items li b.k{flex:0 0 52px;height:52px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800}
+.items li img{flex:0 0 46px;width:46px;height:46px;margin-top:2px}
+.shot{background:#EEF2F8;height:470px;display:grid;place-items:center;color:#7d8aa5;font-size:28px;font-weight:600;background-size:cover;background-position:top center;border-bottom:1px solid #E3E3E8;text-align:center;padding:30px}
+.stk{position:absolute;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35));pointer-events:none}
+.foot{position:absolute;left:84px;right:84px;bottom:50px;display:flex;align-items:center;justify-content:space-between;font-size:25px;font-weight:500;color:#fff}
+.foot .me{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.45);padding:10px 20px;border-radius:999px}
+.foot .me b{font-weight:800}
+.foot .me img{width:34px;height:34px;border-radius:7px;display:block}
+.dots{display:flex;gap:8px;background:rgba(0,0,0,.35);padding:12px 14px;border-radius:999px}.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.5)}.dots i.on{background:#fff;width:34px;border-radius:8px}
+.big{font-family:"Serif",serif;font-style:italic;font-size:230px;line-height:.85;letter-spacing:-5px;text-shadow:var(--tsh)}
+.lbl{font-size:30px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+body.embed{background:transparent;flex-direction:row;align-items:flex-start;justify-content:flex-start;padding:30px;gap:36px;zoom:.32;width:max-content}
+</style>
+</head>
+<body>
+<div id="deck"></div>
+<script>
+/* Renderer carousel Ali Irawan. Isi slide dari window.DECK (format pbos-carousel).
+   Aturan stiker: pakai "at" (tl, tr, ml, mr, bl, br + varian -s untuk aksen kecil). Maks 2 stiker per slide,
+   satu besar + satu kecil, menempel di tepi/sudut, tidak menutupi wajah atau teks. */
+const A = window.ASSET_BASE || 'assets/';
+const ST = A + 'stickers/';
+const AT = { tl: [70, 120, 190], tr: [810, 120, 200], ml: [40, 560, 170], mr: [860, 560, 170], bl: [70, 960, 180], br: [820, 960, 190],
+  'tl-s': [230, 250, 110], 'tr-s': [740, 270, 110], 'bl-s': [230, 1080, 110], 'br-s': [740, 1090, 110] };
+function md(s) {
+  return String(s || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+    .replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>')
+    .replace(/\*(.+?)\*/g, '<span class="serif">$1</span>')
+    .replace(/\n/g, '<br>');
+}
+function photo(s) {
+  if (s.bg) return '<div class="bg ' + s.bg + '"></div>';
+  return s.photo ? '<div class="bg" style="background-image:url(\'' + s.photo + '\');background-position:' + (s.focus || 'center') + '"></div>' : '<div class="ph">' + md(s.photoHint || 'Foto kamu di sini') + '</div>';
+}
+function stickers(s) {
+  return (s.stickers || []).map((k) => {
+    const p = AT[k.at] || [0, 0, 150];
+    const x = k.x != null ? k.x : p[0], y = k.y != null ? k.y : p[1], w = k.s || p[2];
+    return '<img class="stk" src="' + ST + k.n + '.png" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;transform:rotate(' + (k.r || 0) + 'deg)">';
+  }).join('');
+}
+function foot(i, n, d) {
+  let dots = ''; for (let k = 0; k < n; k++) dots += '<i class="' + (k === i ? 'on' : '') + '"></i>';
+  return '<div class="foot"><div class="me">made by <b>' + md(d.author || 'Ali Irawan') + '</b> on <img src="' + A + 'linkedin-in.png" alt=""> LinkedIn</div><div class="dots">' + dots + '</div></div>';
+}
+function win(title, bodyHtml, opts) {
+  opts = opts || {};
+  const t = String(title || '').charAt(0) === '<' ? title : md(title || '');
+  const bar = opts.nobar ? '' : '<div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i>' + (opts.url ? '<span class="url">' + md(opts.url) + '</span>' : '<span style="margin-left:14px">' + t + '</span>') + '</div>';
+  return '<div class="win" style="' + (opts.style || '') + '">' + bar + (opts.shot || '') + '<div class="body">' + bodyHtml + '</div></div>';
+}
+function items(list, numbered) {
+  return '<ul class="items">' + (list || []).map((t, k) => '<li>' + (numbered ? '<b class="k">' + (k + 1) + '</b>' : '<img src="' + ST + 'check_mark_button.png">') + '<span>' + md(t) + '</span></li>').join('') + '</ul>';
+}
+const NOTES = '<span class="notes-head">‹ Notes</span>';
+const L = {
+  cover(s) {
+    const top = s.pos === 'top';
+    const head = '<div style="display:flex;flex-direction:column;gap:26px"><div class="title" style="font-size:' + (s.size || 132) + 'px">' + md(s.title) + '</div>' +
+      (s.sub ? '<div class="sub" style="font-size:44px;font-weight:600;letter-spacing:-.5px;line-height:1.2">' + md(s.sub) + '</div>' : '') + '</div>';
+    const c1 = s.chip ? '<span class="chip tail-l">' + md(s.chip) + '</span>' : '';
+    const c2 = s.chip2 ? '<span class="chip tail-r" style="align-self:flex-end">' + md(s.chip2) + '</span>' : '';
+    return '<div class="shade ' + (top ? 'top' : '') + '"></div><div class="layer" style="justify-content:space-between">' +
+      (top ? head + '<div style="display:flex;flex-direction:column;gap:18px">' + c1 + c2 + '</div>'
+        : (c1 || '<span></span>') + '<div style="display:flex;flex-direction:column;gap:26px">' + head + c2 + '</div>') + '</div>';
+  },
+  notes(s) {
+    const body = (s.heading ? '<h3>' + md(s.heading) + '</h3>' : '') + md(s.body);
+    return '<div class="shade top"></div><div class="layer" style="justify-content:center;gap:34px">' +
+      (s.title ? '<div class="title" style="font-size:' + (s.size || 84) + 'px">' + md(s.title) + '</div>' : '') +
+      win(s.winTitle || NOTES, body, { style: 'transform:rotate(' + (s.tilt == null ? -1.5 : s.tilt) + 'deg)' }) +
+      (s.chip ? '<span class="chip tail-r" style="align-self:flex-end">' + md(s.chip) + '</span>' : '') + '</div>';
+  },
+  statement(s) {
+    return '<div class="shade ' + (s.pos === 'top' ? 'top' : '') + '"></div><div class="layer" style="justify-content:' + ({ top: 'flex-start', center: 'center' }[s.pos] || 'flex-end') + ';gap:30px">' +
+      (s.label ? '<div class="lbl">' + md(s.label) + '</div>' : '') +
+      '<div class="title" style="font-size:' + (s.size || 112) + 'px">' + md(s.title) + '</div>' +
+      (s.body ? win('', md(s.body), { nobar: true, style: 'max-width:840px;transform:rotate(1deg)' }) : '') +
+      (s.chip ? '<span class="chip tail-l">' + md(s.chip) + '</span>' : '') + '</div>';
+  },
+  browser(s) {
+    const shot = '<div class="shot" style="' + (s.shot ? 'background-image:url(\'' + s.shot + '\');color:transparent' : '') + '">' + md(s.shotHint || '[ screenshot ]') + '</div>';
+    return '<div class="shade full"></div><div class="layer" style="gap:34px;justify-content:center">' +
+      (s.title ? '<div class="title" style="font-size:' + (s.size || 92) + 'px">' + md(s.title) + '</div>' : '') +
+      win('', (s.heading ? '<h3>' + md(s.heading) + '</h3>' : '') + items(s.items), { url: s.url || 'browser', shot: shot }) + '</div>';
+  },
+  list(s) {
+    return '<div class="shade top"></div><div class="layer" style="gap:34px;justify-content:center">' +
+      (s.title ? '<div class="title" style="font-size:' + (s.size || 92) + 'px">' + md(s.title) + '</div>' : '') +
+      win(s.winTitle || NOTES, items(s.items, s.numbered !== false), { style: 'transform:rotate(' + (s.tilt == null ? 1 : s.tilt) + 'deg)' }) + '</div>';
+  },
+  number(s) {
+    return '<div class="shade"></div><div class="layer" style="justify-content:flex-end;gap:24px">' +
+      (s.label ? '<div class="lbl">' + md(s.label) + '</div>' : '') + '<div class="big">' + md(s.number) + '</div>' +
+      '<div class="cap" style="font-size:46px;font-weight:700;letter-spacing:-.8px;max-width:860px;line-height:1.2">' + md(s.caption) + '</div>' +
+      (s.chip ? '<span class="chip tail-l">' + md(s.chip) + '</span>' : '') + '</div>';
+  },
+  cta(s) {
+    return '<div class="shade"></div><div class="layer" style="justify-content:space-between">' +
+      '<div class="title" style="font-size:' + (s.size || 118) + 'px">' + md(s.title) + '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:22px">' + (s.bubbles || []).map((b) => '<span class="chip ' + (b.me ? 'tail-r' : 'grey tail-l') + '" style="align-self:' + (b.me ? 'flex-end' : 'flex-start') + ';font-size:34px;max-width:800px">' + md(b.t) + '</span>').join('') +
+      (s.note ? '<div class="note" style="font-size:30px;font-weight:600;margin-top:12px">' + md(s.note) + '</div>' : '') + '</div></div>';
+  }
+};
+function renderDeck(d, el) {
+  const n = d.slides.length;
+  (el || document.getElementById('deck')).innerHTML = d.slides.map((s, i) => '<section class="slide" data-i="' + i + '">' + photo(s) + (L[s.layout] || L.statement)(s) + stickers(s) + foot(i, n, d) + '</section>').join('');
+}
+if (window.DECK) renderDeck(window.DECK);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+if (location.search.indexOf('embed') >= 0) document.body.classList.add('embed');
+window.exportPdf = async function (name) {
+  const embed = document.body.classList.contains('embed');
+  document.body.classList.remove('embed');
+  try {
+    await document.fonts.ready;
+    const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'px', format: [1080, 1350], hotfixes: ['px_scaling'] });
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    for (let i = 0; i < slides.length; i++) {
+      const url = await htmlToImage.toJpeg(slides[i], { quality: 0.92, pixelRatio: 1, width: 1080, height: 1350, cacheBust: false });
+      if (i) pdf.addPage([1080, 1350], 'portrait');
+      pdf.addImage(url, 'JPEG', 0, 0, 1080, 1350);
+    }
+    pdf.save((name || 'carousel') + '.pdf');
+  } finally { if (embed) document.body.classList.add('embed'); }
+};
+</script>
+</body>
+</html>

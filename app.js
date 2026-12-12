@@ -31,6 +31,25 @@ const ACT = {
   closeModal(el, ev) { if (ev && el.classList.contains('modal') && ev.target !== el) return; S.modal = ''; render(); },
   logout() { localStorage.removeItem('pbos_key'); S.key = ''; S.demo = false; S.modal = ''; render(); },
   ritme(el) { const id = el.dataset.id; save('Ritme', { id: id, selesai: ritmeDone(id) ? '0' : '1' }, true); },
+  /* studio baru */
+  selIdea(el) { S.studio.id = el.dataset.id; S.confirm = ''; render(); },
+  step(el) { S.studio.step = el.dataset.id; render(); },
+  copyCarousel() { const i = curIdea(); if (!i.draft_li) toast('Tips: bikin draft dulu biar carousel nyambung'); copy(promptCarousel(i), 'Prompt carousel disalin. Tempel di ChatGPT / Claude ✨'); },
+  readCarousel() {
+    try {
+      const j = parseBlock($('#pasteCar').value);
+      if (!j.slides || !j.slides.length) throw new Error('slides kosong');
+      $('#pasteCar').value = '';
+      save('Ide', { id: curIdea().id, carousel_json: JSON.stringify(j), format: 'Carousel' });
+    } catch (e) { toast('Belum bisa dibaca: ' + e.message, true); }
+  },
+  async carPdf() {
+    const f = $('#carFrame'); if (!f || !f.contentWindow.exportPdf) { toast('Preview belum siap', true); return; }
+    toast('Menyiapkan PDF… tunggu sebentar');
+    try { await f.contentWindow.exportPdf((curIdea().judul || 'carousel').replace(/[^\w\s-]/g, '').slice(0, 60)); toast('PDF terunduh ✓'); }
+    catch (e) { console.error(e); toast('Gagal bikin PDF: ' + e.message, true); }
+  },
+  editPostM(el, ev) { if (ev && ev.target.closest('[data-stop]')) return; S.log.sel = el.dataset.id; S.confirm = ''; S.modal = 'editPost'; render(); },
   /* ide */
   copyRekom() { copy(promptRekom(), 'Prompt disalin. Tempel di ChatGPT ✨'); },
   readRekom() {
@@ -88,7 +107,7 @@ const ACT = {
   },
   /* log */
   selPost(el) { S.log.sel = el.dataset.id; S.confirm = ''; render(); },
-  delPost(el) { const id = el.dataset.id; if (S.confirm !== id) { S.confirm = id; render(); return; } S.confirm = ''; S.log.sel = ''; del('Post', [id]); },
+  delPost(el) { const id = el.dataset.id; if (S.confirm !== id) { S.confirm = id; render(); return; } S.confirm = ''; S.log.sel = ''; S.modal = ''; del('Post', [id]); },
   saveImp() {
     const imp = S.imp; if (!imp) return;
     S.imp = null;
@@ -153,6 +172,7 @@ const SUB = {
   },
   editPost(f) {
     const v = (id) => f.querySelector('#' + id).value.trim();
+    S.modal = '';
     save('Post', { id: f.dataset.id, judul: v('pJ'), tanggal: v('pT'), format: v('pF'), pilar: v('pP'), tujuan: v('pTu'), tayangan: v('m_tayangan'), reaksi: v('m_reaksi'), komentar: v('m_komentar'), repost: v('m_repost'), url: v('pU'), peluang: v('pO') });
   },
   settings(f) { S.modal = ''; save('Profil', PROFIL_FIELDS.map((x) => ({ key: x[0], value: f.querySelector('#pf_' + x[0]).value.trim() }))); },
@@ -174,6 +194,22 @@ const CH = {
   ed(el) { const k = S.studio.tab === 'li' ? 'draft_li' : 'draft_th'; save('Ide', { id: curIdea().id, [k]: el.value }, true); },
   oLevel(el) { save('Orang', { id: el.dataset.id, level: el.value }, true); },
   oPot(el) { save('Orang', { id: el.dataset.id, potensi: el.value }, true); },
+  sPilar(el) { save('Ide', { id: curIdea().id, pilar: el.value }, true); },
+  sFormat(el) { save('Ide', { id: curIdea().id, format: el.value }, true); },
+  sTujuan(el) { save('Ide', { id: curIdea().id, tujuan: el.value }, true); },
+  carPhoto(el) {
+    const f = el.files[0]; if (!f) return; const k = +el.dataset.k;
+    const img = new Image(); const url = URL.createObjectURL(f);
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+      const r = Math.max(1080 / img.width, 1350 / img.height); const w = img.width * r, h = img.height * r;
+      c.getContext('2d').drawImage(img, (1080 - w) / 2, (1350 - h) / 2, w, h);
+      S.photos = S.photos || []; S.photos[k] = c.toDataURL('image/jpeg', 0.86); URL.revokeObjectURL(url);
+      try { localStorage.setItem('pbos_photos', JSON.stringify(S.photos)); } catch (e) {}
+      render();
+    };
+    img.src = url;
+  },
   logFile(el) { const f = el.files[0]; if (f) readFile(f, importLinkedIn); el.value = ''; },
   netFile(el) { const f = el.files[0]; if (f) readFile(f, importConnections, true); el.value = ''; }
 };
@@ -299,6 +335,7 @@ function importConnections(text) {
 
 /* ---------- events & boot ---------- */
 document.addEventListener('click', (ev) => {
+  if (ev.target.closest('[data-stop]')) return;
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const fn = ACT[el.dataset.act]; if (!fn) return;
   if (el.tagName === 'A') ev.preventDefault();
@@ -319,9 +356,23 @@ document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && S.moda
 function boot2() { S.page = (location.hash || '#beranda').slice(1); render(); }
 (async function boot() {
   try { S.recs = JSON.parse(localStorage.getItem('pbos_recs') || '[]'); } catch (e) { S.recs = []; }
+  try { S.photos = JSON.parse(localStorage.getItem('pbos_photos') || '[]'); } catch (e) { S.photos = []; }
   S.key = localStorage.getItem('pbos_key') || '';
   if (S.key) {
     try { await load(); } catch (e) { if (e.message === 'passcode') { S.key = ''; localStorage.removeItem('pbos_key'); } else toast('Gagal memuat data: ' + e.message, true); }
   }
   boot2();
 })();
+
+/* preview carousel di iframe */
+function deckFor(i) {
+  const j = jparse(i.carousel_json, null); if (!j) return null;
+  const d = JSON.parse(JSON.stringify(j)); d.author = 'Ali Irawan';
+  (d.slides || []).forEach((sl) => { const m = /^FOTO(\d)$/.exec(sl.photo || ''); if (m) { const p = (S.photos || [])[+m[1] - 1]; if (p) sl.photo = p; else delete sl.photo; } });
+  return d;
+}
+window.afterRender = function () {
+  const f = document.getElementById('carFrame'); if (!f) return;
+  const push = () => { const i = curIdea(); const d = i && deckFor(i); if (d && f.contentWindow.renderDeck) f.contentWindow.renderDeck(d); };
+  f.addEventListener('load', push);
+};
