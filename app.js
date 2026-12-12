@@ -368,7 +368,7 @@ function boot2() { S.page = (location.hash || '#beranda').slice(1); render(); }
 function deckFor(i) {
   const j = jparse(i.carousel_json, null); if (!j) return null;
   const d = JSON.parse(JSON.stringify(j)); d.author = 'Ali Irawan';
-  (d.slides || []).forEach((sl) => { const m = /^FOTO(\d)$/.exec(sl.photo || ''); if (m) { const p = (S.photos || [])[+m[1] - 1]; if (p) sl.photo = p; else delete sl.photo; } });
+  (d.slides || []).forEach((sl) => { const st = /^STOK:([\w-]+)$/.exec(sl.photo || ''); if (st) { sl.photo = 'assets/stock/' + st[1] + '.jpg'; return; } const m = /^FOTO(\d)$/.exec(sl.photo || ''); if (m) { const p = (S.photos || [])[+m[1] - 1]; if (p) sl.photo = p; else delete sl.photo; } });
   return d;
 }
 window.afterRender = function () {
